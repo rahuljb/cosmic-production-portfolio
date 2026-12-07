@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Instagram, Youtube, Facebook, Menu, X, Video, Play, Palette, TrendingUp, Clapperboard, Megaphone, Sparkles, ArrowRight, ArrowUpRight } from 'lucide-react';
+import { Instagram, Youtube, Facebook, Menu, X, Video, Play, Palette, TrendingUp, Clapperboard, Megaphone, Sparkles, ArrowRight, ArrowUpRight, AlertCircle } from 'lucide-react';
 import './style.css';
 
 const base = import.meta.env.BASE_URL;
@@ -19,27 +19,10 @@ const services = [
 ];
 
 const personalBrandingVideos = [
-  {
-    id: 'pb-1',
-    title: 'Personal branding video 1',
-    youtubeId: 'FI-_n3NlKsw'
-  },
-  {
-    id: 'pb-2',
-    title: 'Personal branding video 2',
-    youtubeId: 'saY-vKKqUX0'
-  },
-  {
-    id: 'pb-3',
-    title: 'Personal branding video 3',
-    youtubeId: 'vCGrh7pv9wk'
-  },
-  {
-    id: 'pb-4',
-    title: 'Personal branding video 4',
-    youtubeId: 'o-sUTM0rQKU',
-    start: 150
-  }
+  { id: 'pb-1', title: 'Personal branding video 1', youtubeId: 'FI-_n3NlKsw' },
+  { id: 'pb-2', title: 'Personal branding video 2', youtubeId: 'saY-vKKqUX0' },
+  { id: 'pb-3', title: 'Personal branding video 3', youtubeId: 'vCGrh7pv9wk' },
+  { id: 'pb-4', title: 'Personal branding video 4', youtubeId: 'o-sUTM0rQKU', start: 150 }
 ];
 
 const socials = [
@@ -69,7 +52,7 @@ function App() {
   const [mountedService, setMountedService] = useState(null);
   const [servicePanelOpen, setServicePanelOpen] = useState(false);
   const [liquidPulse, setLiquidPulse] = useState({ seq: 0, mode: null });
-  const [mailState, setMailState] = useState({ status: 'idle', text: '', mailtoHref: '', gmailHref: '' });
+  const [fieldErrors, setFieldErrors] = useState({});
   const serviceRefs = useRef({});
   const prevRectsRef = useRef(null);
   const prevRadiiRef = useRef(null);
@@ -215,7 +198,6 @@ function App() {
       const isRising = dy > 8;
       const isDescending = dy < -8;
 
-      // Clear hover tilt before liquid motion
       el.style.setProperty('--rx', '0deg');
       el.style.setProperty('--ry', '0deg');
 
@@ -227,102 +209,31 @@ function App() {
         risingIndex += 1;
         const arcX = (dx >= 0 ? -1 : 1) * Math.min(24, Math.max(10, Math.abs(dy) * 0.08));
         keyframes = [
-          {
-            transform: `translate(${dx}px, ${dy}px) scale(${initSx}, ${initSy})`,
-            borderRadius: startRadius,
-            offset: 0
-          },
-          {
-            transform: `translate(${dx * 0.68 + arcX}px, ${dy * 0.72}px) scale(0.94, 1.07)`,
-            borderRadius: '46px 56px 64px 44px / 54px 44px 66px 42px',
-            offset: 0.28
-          },
-          {
-            transform: `translate(${dx * 0.14 - arcX * 0.35}px, ${dy * 0.14 - 8}px) scale(0.98, 1.03)`,
-            borderRadius: '44px 48px 40px 50px / 48px 46px 52px 44px',
-            offset: 0.62
-          },
-          {
-            transform: 'translate(0px, -9px) scale(1.035, 0.965)',
-            borderRadius: '38px 38px 48px 48px / 34px 34px 46px 46px',
-            offset: 0.84
-          },
-          {
-            transform: 'translate(0px, 0px) scale(1, 1)',
-            borderRadius: endRadius,
-            offset: 1
-          }
+          { transform: `translate(${dx}px, ${dy}px) scale(${initSx}, ${initSy})`, borderRadius: startRadius, offset: 0 },
+          { transform: `translate(${dx * 0.68 + arcX}px, ${dy * 0.72}px) scale(0.94, 1.07)`, borderRadius: '46px 56px 64px 44px / 54px 44px 66px 42px', offset: 0.28 },
+          { transform: `translate(${dx * 0.14 - arcX * 0.35}px, ${dy * 0.14 - 8}px) scale(0.98, 1.03)`, borderRadius: '44px 48px 40px 50px / 48px 46px 52px 44px', offset: 0.62 },
+          { transform: 'translate(0px, -9px) scale(1.035, 0.965)', borderRadius: '38px 38px 48px 48px / 34px 34px 46px 46px', offset: 0.84 },
+          { transform: 'translate(0px, 0px) scale(1, 1)', borderRadius: endRadius, offset: 1 }
         ];
-        timing = {
-          duration: 780,
-          delay,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          fill: 'backwards'
-        };
+        timing = { duration: 780, delay, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' };
       } else if (isDescending) {
         const arcX = (dx >= 0 ? 1 : -1) * Math.min(20, Math.max(8, Math.abs(dy) * 0.06));
         keyframes = [
-          {
-            transform: `translate(${dx}px, ${dy}px) scale(${initSx}, ${initSy})`,
-            borderRadius: startRadius,
-            offset: 0
-          },
-          {
-            transform: `translate(${dx * 0.64 + arcX}px, ${dy * 0.62}px) scale(0.95, 1.06)`,
-            borderRadius: '64px 58px 42px 46px / 68px 64px 40px 44px',
-            offset: 0.3
-          },
-          {
-            transform: `translate(${dx * 0.12}px, ${dy * 0.1}px) scale(1.02, 0.975)`,
-            borderRadius: '42px 42px 30px 30px',
-            offset: 0.68
-          },
-          {
-            transform: 'translate(0px, 6px) scale(1.015, 0.985)',
-            borderRadius: '36px 36px 26px 26px',
-            offset: 0.86
-          },
-          {
-            transform: 'translate(0px, 0px) scale(1, 1)',
-            borderRadius: endRadius,
-            offset: 1
-          }
+          { transform: `translate(${dx}px, ${dy}px) scale(${initSx}, ${initSy})`, borderRadius: startRadius, offset: 0 },
+          { transform: `translate(${dx * 0.64 + arcX}px, ${dy * 0.62}px) scale(0.95, 1.06)`, borderRadius: '64px 58px 42px 46px / 68px 64px 40px 44px', offset: 0.3 },
+          { transform: `translate(${dx * 0.12}px, ${dy * 0.1}px) scale(1.02, 0.975)`, borderRadius: '42px 42px 30px 30px', offset: 0.68 },
+          { transform: 'translate(0px, 6px) scale(1.015, 0.985)', borderRadius: '36px 36px 26px 26px', offset: 0.86 },
+          { transform: 'translate(0px, 0px) scale(1, 1)', borderRadius: endRadius, offset: 1 }
         ];
-        timing = {
-          duration: 760,
-          delay: 0,
-          easing: 'cubic-bezier(0.2, 0.95, 0.3, 1)',
-          fill: 'backwards'
-        };
+        timing = { duration: 760, delay: 0, easing: 'cubic-bezier(0.2, 0.95, 0.3, 1)', fill: 'backwards' };
       } else {
         keyframes = [
-          {
-            transform: `translate(${dx}px, ${dy}px) scale(${initSx}, ${initSy})`,
-            borderRadius: startRadius,
-            offset: 0
-          },
-          {
-            transform: `translate(${dx * 0.25}px, ${dy * 0.25 - 4}px) scale(0.985, 1.02)`,
-            borderRadius: '40px 44px 40px 44px',
-            offset: 0.52
-          },
-          {
-            transform: 'translate(0px, 0px) scale(1.01, 0.99)',
-            borderRadius: endRadius,
-            offset: 0.82
-          },
-          {
-            transform: 'translate(0px, 0px) scale(1, 1)',
-            borderRadius: endRadius,
-            offset: 1
-          }
+          { transform: `translate(${dx}px, ${dy}px) scale(${initSx}, ${initSy})`, borderRadius: startRadius, offset: 0 },
+          { transform: `translate(${dx * 0.25}px, ${dy * 0.25 - 4}px) scale(0.985, 1.02)`, borderRadius: '40px 44px 40px 44px', offset: 0.52 },
+          { transform: 'translate(0px, 0px) scale(1.01, 0.99)', borderRadius: endRadius, offset: 0.82 },
+          { transform: 'translate(0px, 0px) scale(1, 1)', borderRadius: endRadius, offset: 1 }
         ];
-        timing = {
-          duration: 700,
-          delay: 25,
-          easing: 'cubic-bezier(0.22, 1, 0.36, 1)',
-          fill: 'backwards'
-        };
+        timing = { duration: 700, delay: 25, easing: 'cubic-bezier(0.22, 1, 0.36, 1)', fill: 'backwards' };
       }
 
       const anim = el.animate(keyframes, timing);
@@ -342,7 +253,6 @@ function App() {
     }), { threshold: 0.15 });
     document.querySelectorAll('.rv').forEach((el) => io.observe(el));
 
-    // Prefetch reel embed documents silently after initial paint without mounting offscreen iframes
     const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 800));
     const cancelIdle = window.cancelIdleCallback || clearTimeout;
     let idleId = null;
@@ -371,106 +281,71 @@ function App() {
   }, []);
 
   const CONTACT_EMAIL = 'cosmicproductions.info@gmail.com';
-  // Option 1 (no third-party account): Paste a Google Apps Script Web App URL (or set VITE_APPS_SCRIPT_URL in .env).
-  const APPS_SCRIPT_URL = import.meta.env.VITE_APPS_SCRIPT_URL || '';
-  // Option 2: Paste a Web3Forms access key from https://web3forms.com/#start (or set VITE_WEB3FORMS_KEY in .env).
-  const WEB3FORMS_ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_KEY || '';
 
-  const sendMail = async (e) => {
+  const validateField = (fieldName, rawValue) => {
+    const val = String(rawValue || '').trim();
+    if (fieldName === 'name') return val ? '' : 'Please enter your name.';
+    if (fieldName === 'email') {
+      if (!val) return 'Please enter your email address.';
+      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)
+        ? ''
+        : 'Please enter a valid email address (e.g. you@example.com).';
+    }
+    if (fieldName === 'subject') return val ? '' : 'Please enter a subject.';
+    if (fieldName === 'message') return val ? '' : 'Please tell us a bit about your idea.';
+    return '';
+  };
+
+  const handleFieldInput = (e) => {
+    const { name } = e.currentTarget;
+    if (fieldErrors[name]) {
+      setFieldErrors((prev) => ({ ...prev, [name]: '' }));
+    }
+  };
+
+  const handleFieldBlur = (e) => {
+    const { name, value } = e.currentTarget;
+    if (!String(value || '').trim() && !fieldErrors[name]) return;
+    const msg = validateField(name, value);
+    setFieldErrors((prev) => ({ ...prev, [name]: msg }));
+  };
+
+  const sendViaGmail = (e) => {
     e.preventDefault();
-    if (mailState.status === 'sending') return;
-
     const form = e.currentTarget;
     const f = new FormData(form);
-    if (f.get('_honey')) {
-      setMailState({ status: 'sent', text: 'Message sent! We’ll get back to you soon.', mailtoHref: '', gmailHref: '' });
-      form.reset();
+    const fields = [
+      ['name', 'n'],
+      ['email', 'e'],
+      ['subject', 's'],
+      ['message', 't']
+    ];
+    const nextErrors = {};
+    let firstInvalidId = null;
+
+    fields.forEach(([fieldName, inputId]) => {
+      const msg = validateField(fieldName, f.get(fieldName));
+      if (msg) {
+        nextErrors[fieldName] = msg;
+        if (!firstInvalidId) firstInvalidId = inputId;
+      }
+    });
+
+    if (firstInvalidId) {
+      setFieldErrors(nextErrors);
+      document.getElementById(firstInvalidId)?.focus();
       return;
     }
 
+    setFieldErrors({});
     const name = String(f.get('name') || '').trim();
     const email = String(f.get('email') || '').trim();
+    const subject = String(f.get('subject') || '').trim();
     const message = String(f.get('message') || '').trim();
-    const subject = encodeURIComponent(`New enquiry from ${name}`);
-    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
-    const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
-    const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${subject}&body=${body}`;
-
-    setMailState({ status: 'sending', text: '', mailtoHref, gmailHref });
-
-    try {
-      if (APPS_SCRIPT_URL) {
-        await fetch(APPS_SCRIPT_URL, {
-          method: 'POST',
-          mode: 'no-cors',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({
-            to: CONTACT_EMAIL,
-            name,
-            email,
-            message
-          })
-        });
-        setMailState({ status: 'sent', text: 'Message sent! Thank you — we’ll get back to you soon.', mailtoHref: '', gmailHref: '' });
-        form.reset();
-        return;
-      }
-
-      let res;
-      if (WEB3FORMS_ACCESS_KEY) {
-        res = await fetch('https://api.web3forms.com/submit', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify({
-            access_key: WEB3FORMS_ACCESS_KEY,
-            name,
-            email,
-            message,
-            subject: `New enquiry from ${name} — Cosmic Productions`,
-            from_name: name,
-            replyto: email
-          })
-        });
-      } else {
-        res = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json'
-          },
-          body: JSON.stringify({
-            name,
-            email,
-            message,
-            _subject: `New enquiry from ${name} — Cosmic Productions`,
-            _replyto: email,
-            _template: 'table'
-          })
-        });
-      }
-
-      const data = await res.json().catch(() => ({}));
-      const failed = !res.ok || data.success === 'false' || data.success === false;
-      if (failed) {
-        const msg = typeof data.message === 'string' && /activat/i.test(data.message)
-          ? `One-time form activation email sent to ${CONTACT_EMAIL}. Click the link in that inbox once to enable direct delivery.`
-          : data.message || 'Could not send message automatically.';
-        setMailState({ status: 'error', text: msg, mailtoHref, gmailHref });
-        return;
-      }
-      setMailState({ status: 'sent', text: 'Message sent! Thank you — we’ll get back to you soon.', mailtoHref: '', gmailHref: '' });
-      form.reset();
-    } catch {
-      setMailState({
-        status: 'error',
-        text: 'Automatic mail service is unavailable right now.',
-        mailtoHref,
-        gmailHref
-      });
-    }
+    const subjectEnc = encodeURIComponent(subject);
+    const bodyEnc = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
+    const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${subjectEnc}&body=${bodyEnc}`;
+    window.open(gmailHref, '_blank', 'noopener,noreferrer');
   };
 
   const renderReelCard = (id, doctor, loadKey) => (
@@ -852,15 +727,11 @@ function App() {
           </div>
           <form
             className="form"
-            action={`https://formsubmit.co/${CONTACT_EMAIL}`}
-            method="POST"
             aria-labelledby="contact-form-title"
-            onSubmit={sendMail}
+            noValidate
+            onSubmit={sendViaGmail}
           >
             <h3 id="contact-form-title">Tell us about your idea</h3>
-            <input type="hidden" name="_subject" value="New enquiry — Cosmic Productions" />
-            <input type="hidden" name="_template" value="table" />
-            <input type="text" name="_honey" className="visually-hidden" tabIndex={-1} aria-hidden="true" autoComplete="off" />
 
             <label htmlFor="n">Your name <span aria-hidden="true">*</span></label>
             <input
@@ -869,9 +740,19 @@ function App() {
               placeholder="Enter your name"
               autoComplete="name"
               enterKeyHint="next"
-              onInput={() => mailState.status !== 'idle' && setMailState((s) => (s.status === 'sending' ? s : { status: 'idle', text: '', mailtoHref: '', gmailHref: '' }))}
+              aria-invalid={fieldErrors.name ? 'true' : undefined}
+              aria-describedby={fieldErrors.name ? 'n-error' : undefined}
+              onInput={handleFieldInput}
+              onBlur={handleFieldBlur}
               required
             />
+            {fieldErrors.name && (
+              <p id="n-error" className="field-error" role="alert">
+                <AlertCircle size={14} strokeWidth={1.75} aria-hidden="true" />
+                <span>{fieldErrors.name}</span>
+              </p>
+            )}
+
             <label htmlFor="e">Email address <span aria-hidden="true">*</span></label>
             <input
               id="e"
@@ -883,9 +764,41 @@ function App() {
               autoCapitalize="none"
               spellCheck={false}
               enterKeyHint="next"
-              onInput={() => mailState.status !== 'idle' && setMailState((s) => (s.status === 'sending' ? s : { status: 'idle', text: '', mailtoHref: '', gmailHref: '' }))}
+              aria-invalid={fieldErrors.email ? 'true' : undefined}
+              aria-describedby={fieldErrors.email ? 'e-error' : undefined}
+              onInput={handleFieldInput}
+              onBlur={handleFieldBlur}
               required
             />
+            {fieldErrors.email && (
+              <p id="e-error" className="field-error" role="alert">
+                <AlertCircle size={14} strokeWidth={1.75} aria-hidden="true" />
+                <span>{fieldErrors.email}</span>
+              </p>
+            )}
+
+            <label htmlFor="s">Subject <span aria-hidden="true">*</span></label>
+            <input
+              id="s"
+              name="subject"
+              type="text"
+              placeholder="What is this about?"
+              autoComplete="off"
+              maxLength={120}
+              enterKeyHint="next"
+              aria-invalid={fieldErrors.subject ? 'true' : undefined}
+              aria-describedby={fieldErrors.subject ? 's-error' : undefined}
+              onInput={handleFieldInput}
+              onBlur={handleFieldBlur}
+              required
+            />
+            {fieldErrors.subject && (
+              <p id="s-error" className="field-error" role="alert">
+                <AlertCircle size={14} strokeWidth={1.75} aria-hidden="true" />
+                <span>{fieldErrors.subject}</span>
+              </p>
+            )}
+
             <label htmlFor="t">Your message <span aria-hidden="true">*</span></label>
             <textarea
               id="t"
@@ -893,34 +806,20 @@ function App() {
               rows="4"
               placeholder="Tell us what you have in mind"
               enterKeyHint="send"
-              onInput={() => mailState.status !== 'idle' && setMailState((s) => (s.status === 'sending' ? s : { status: 'idle', text: '', mailtoHref: '', gmailHref: '' }))}
+              aria-invalid={fieldErrors.message ? 'true' : undefined}
+              aria-describedby={fieldErrors.message ? 't-error' : undefined}
+              onInput={handleFieldInput}
+              onBlur={handleFieldBlur}
               required
             />
-            <button type="submit" className="btn mint" disabled={mailState.status === 'sending'}>
-              {mailState.status === 'sending' ? 'Sending…' : 'Send message'}
-            </button>
-            <div
-              className={`form-status${mailState.status === 'sent' ? ' is-sent' : ''}${mailState.status === 'error' ? ' is-error' : ''}`}
-              role="status"
-              aria-live="polite"
-            >
-              {mailState.text && (
-                <span>
-                  {mailState.text}{' '}
-                  {mailState.status === 'error' && (
-                    <>
-                      {mailState.gmailHref && (
-                        <a href={mailState.gmailHref} target="_blank" rel="noreferrer">Open in Gmail</a>
-                      )}
-                      {mailState.gmailHref && mailState.mailtoHref && ' · '}
-                      {mailState.mailtoHref && (
-                        <a href={mailState.mailtoHref}>Email app</a>
-                      )}
-                    </>
-                  )}
-                </span>
-              )}
-            </div>
+            {fieldErrors.message && (
+              <p id="t-error" className="field-error" role="alert">
+                <AlertCircle size={14} strokeWidth={1.75} aria-hidden="true" />
+                <span>{fieldErrors.message}</span>
+              </p>
+            )}
+
+            <button type="submit" className="btn mint">Send via Gmail</button>
           </form>
         </div>
         <div className="foot-bottom">

@@ -154,14 +154,9 @@ h2{font-size:clamp(34px,4.4vw,58px);line-height:1.08;max-width:760px}
 .form input,.form textarea{font:inherit;color:#fff;padding:15px 20px;border-radius:20px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.08);resize:vertical}
 .form input::placeholder,.form textarea::placeholder{color:rgba(255,255,255,.4)}
 .form input:focus,.form textarea:focus{outline:none;border-color:var(--mint)}
-.form input:user-invalid,.form textarea:user-invalid{border-color:#ffb4a2}
-.form button[disabled]{opacity:.7;cursor:wait;transform:none}
-.form-status{min-height:0;margin-top:0;font-size:14px;line-height:1.5}
-.form-status.is-sent,.form-status.is-error{margin-top:14px;padding:12px 16px;border-radius:16px}
-.form-status.is-sent{background:rgba(156,240,220,.16);border:1px solid rgba(156,240,220,.45);color:var(--mint)}
-.form-status.is-error{background:rgba(255,180,162,.14);border:1px solid rgba(255,180,162,.45);color:#ffd6cc}
-.form-status a{color:var(--mint);text-decoration:underline;font-weight:500}
-.visually-hidden{position:absolute;clip-path:inset(50%);overflow:hidden;width:1px;height:1px;margin:-1px;padding:0;border:0;white-space:nowrap}
+.form input[aria-invalid="true"],.form textarea[aria-invalid="true"],.form input:user-invalid,.form textarea:user-invalid{border-color:#ffb4a2}
+.field-error{display:flex;align-items:center;gap:6px;margin:7px 4px 0;font-size:13px;line-height:1.35;color:#ffd6cc}
+.field-error svg{flex-shrink:0;color:#ffb4a2}
 .foot-bottom{position:relative;width:min(1120px,calc(100% - 48px));margin:90px auto 0;padding-top:30px;border-top:1px solid rgba(255,255,255,.16);display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;font-size:14px;color:rgba(255,255,255,.65)}
 .foot-bottom b{font-family:var(--serif);font-size:19px;font-weight:500;color:#fff}
 .foot-links{display:flex;gap:26px}.foot-links a:hover{color:var(--mint)}
