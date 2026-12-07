@@ -3,35 +3,42 @@ import { createRoot } from 'react-dom/client';
 import { Instagram, Youtube, Facebook, Menu, X, Video, Play, Palette, TrendingUp, Clapperboard, Megaphone, Sparkles, ArrowRight, ArrowUpRight } from 'lucide-react';
 import './style.css';
 
+const base = import.meta.env.BASE_URL;
+
 const doctors = [
-  { name: 'Dr. Manoj Johnson', field: 'Functional medicine', note: 'Medical Director & Lifestyle Physician at Johnmarians Wellness Group', image: '/images/doctor-manoj.jpeg', reels: ['DelfcsfCltN', 'Dbph6MeF66F'] },
-  { name: 'Wiljo Wilson', field: 'Psychology', note: 'Psychologist sharing knowledge and awareness', image: '/images/doctor-wiljo.jpeg', reels: ['DbsCHrGEX2S'] },
-  { name: 'Dr. Shine Mary Sam', field: 'Dental care', note: 'Prosthodontist & Smile Design Expert', image: '/images/doctor-shine.jpeg' }
+  { name: 'Dr. Manoj Johnson', field: 'Functional medicine', note: 'Medical Director & Lifestyle Physician at Johnmarians Wellness Group', image: `${base}images/doctor-manoj.jpeg`, reels: ['DelfcsfCltN', 'Dbph6MeF66F'] },
+  { name: 'Wiljo Wilson', field: 'Psychology', note: 'Psychologist sharing knowledge and awareness', image: `${base}images/doctor-wiljo.jpeg`, reels: ['DbsCHrGEX2S', 'De0z_5OijvL'] },
+  { name: 'Dr. Shine Mary Sam', field: 'Dental care', note: 'Prosthodontist & Smile Design Expert', image: `${base}images/doctor-shine.jpeg`, reels: ['Dgm3upmJB6V', 'DZt2If1DWoc'] }
 ];
 
 const services = [
-  { id: 'video', icon: Video, title: 'Video production', text: 'Professional video production that brings healthcare stories to life.', expandable: true },
+  { id: 'video', icon: Video, title: 'Video production', text: 'Professional video production that brings healthcare stories to life.' },
   { id: 'reels', icon: Play, title: 'Reels & content editing', text: 'Engaging short-form videos designed for today’s digital audience.', expandable: true },
   { id: 'design', icon: Palette, title: 'Creative design', text: 'Visual content and creative direction that strengthen your identity.' },
-  { id: 'branding', icon: TrendingUp, title: 'Personal branding', text: 'Building a consistent, credible and recognisable digital presence.' }
+  { id: 'branding', icon: TrendingUp, title: 'Personal branding', text: 'Building a consistent, credible and recognisable digital presence.', expandable: true }
 ];
 
-const videoProductions = [
+const personalBrandingVideos = [
   {
-    id: 'vp-1',
-    title: 'Cosmic Productions video 1',
+    id: 'pb-1',
+    title: 'Personal branding video 1',
+    youtubeId: 'FI-_n3NlKsw'
+  },
+  {
+    id: 'pb-2',
+    title: 'Personal branding video 2',
+    youtubeId: 'saY-vKKqUX0'
+  },
+  {
+    id: 'pb-3',
+    title: 'Personal branding video 3',
     youtubeId: 'vCGrh7pv9wk'
   },
   {
-    id: 'vp-2',
-    title: 'Cosmic Productions video 2',
+    id: 'pb-4',
+    title: 'Personal branding video 4',
     youtubeId: 'o-sUTM0rQKU',
-    start: 149
-  },
-  {
-    id: 'vp-3',
-    title: 'Cosmic Productions video 3',
-    youtubeId: 'FI-_n3NlKsw'
+    start: 150
   }
 ];
 
@@ -62,6 +69,7 @@ function App() {
   const [mountedService, setMountedService] = useState(null);
   const [servicePanelOpen, setServicePanelOpen] = useState(false);
   const [liquidPulse, setLiquidPulse] = useState({ seq: 0, mode: null });
+  const [mailState, setMailState] = useState({ status: 'idle', text: '', mailtoHref: '', gmailHref: '' });
   const serviceRefs = useRef({});
   const prevRectsRef = useRef(null);
   const prevRadiiRef = useRef(null);
@@ -92,9 +100,9 @@ function App() {
   const prefetchServiceMedia = (id) => {
     if (id === 'reels') {
       prefetchEmbeds(allReels.map(({ id: reelId }) => `https://www.instagram.com/reel/${reelId}/embed`));
-    } else if (id === 'video') {
+    } else if (id === 'branding') {
       prefetchEmbeds(
-        videoProductions
+        personalBrandingVideos
           .filter((v) => v.youtubeId)
           .map((v) => `https://www.youtube.com/embed/${v.youtubeId}${v.start ? `?start=${v.start}` : ''}`)
       );
@@ -140,7 +148,7 @@ function App() {
   };
 
   const toggleServicePanel = (serviceId) => {
-    if (serviceId !== 'video' && serviceId !== 'reels') return;
+    if (serviceId !== 'branding' && serviceId !== 'reels') return;
     prefetchServiceMedia(serviceId);
     if (svcTimerRef.current) clearTimeout(svcTimerRef.current);
 
@@ -362,12 +370,107 @@ function App() {
     };
   }, []);
 
-  const sendMail = (e) => {
+  const CONTACT_EMAIL = 'cosmicproductions.info@gmail.com';
+  // Option 1 (no third-party account): Paste a Google Apps Script Web App URL (or set VITE_APPS_SCRIPT_URL in .env).
+  const APPS_SCRIPT_URL = import.meta.env.VITE_APPS_SCRIPT_URL || '';
+  // Option 2: Paste a Web3Forms access key from https://web3forms.com/#start (or set VITE_WEB3FORMS_KEY in .env).
+  const WEB3FORMS_ACCESS_KEY = import.meta.env.VITE_WEB3FORMS_KEY || '';
+
+  const sendMail = async (e) => {
     e.preventDefault();
-    const f = new FormData(e.currentTarget);
-    const subject = encodeURIComponent(`New enquiry from ${f.get('name')}`);
-    const body = encodeURIComponent(`Name: ${f.get('name')}\nEmail: ${f.get('email')}\n\nMessage:\n${f.get('message')}`);
-    window.location.href = `mailto:cosmicproductions.info@gmail.com?subject=${subject}&body=${body}`;
+    if (mailState.status === 'sending') return;
+
+    const form = e.currentTarget;
+    const f = new FormData(form);
+    if (f.get('_honey')) {
+      setMailState({ status: 'sent', text: 'Message sent! We’ll get back to you soon.', mailtoHref: '', gmailHref: '' });
+      form.reset();
+      return;
+    }
+
+    const name = String(f.get('name') || '').trim();
+    const email = String(f.get('email') || '').trim();
+    const message = String(f.get('message') || '').trim();
+    const subject = encodeURIComponent(`New enquiry from ${name}`);
+    const body = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
+    const mailtoHref = `mailto:${CONTACT_EMAIL}?subject=${subject}&body=${body}`;
+    const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${subject}&body=${body}`;
+
+    setMailState({ status: 'sending', text: '', mailtoHref, gmailHref });
+
+    try {
+      if (APPS_SCRIPT_URL) {
+        await fetch(APPS_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            to: CONTACT_EMAIL,
+            name,
+            email,
+            message
+          })
+        });
+        setMailState({ status: 'sent', text: 'Message sent! Thank you — we’ll get back to you soon.', mailtoHref: '', gmailHref: '' });
+        form.reset();
+        return;
+      }
+
+      let res;
+      if (WEB3FORMS_ACCESS_KEY) {
+        res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            access_key: WEB3FORMS_ACCESS_KEY,
+            name,
+            email,
+            message,
+            subject: `New enquiry from ${name} — Cosmic Productions`,
+            from_name: name,
+            replyto: email
+          })
+        });
+      } else {
+        res = await fetch(`https://formsubmit.co/ajax/${CONTACT_EMAIL}`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            Accept: 'application/json'
+          },
+          body: JSON.stringify({
+            name,
+            email,
+            message,
+            _subject: `New enquiry from ${name} — Cosmic Productions`,
+            _replyto: email,
+            _template: 'table'
+          })
+        });
+      }
+
+      const data = await res.json().catch(() => ({}));
+      const failed = !res.ok || data.success === 'false' || data.success === false;
+      if (failed) {
+        const msg = typeof data.message === 'string' && /activat/i.test(data.message)
+          ? `One-time form activation email sent to ${CONTACT_EMAIL}. Click the link in that inbox once to enable direct delivery.`
+          : data.message || 'Could not send message automatically.';
+        setMailState({ status: 'error', text: msg, mailtoHref, gmailHref });
+        return;
+      }
+      setMailState({ status: 'sent', text: 'Message sent! Thank you — we’ll get back to you soon.', mailtoHref: '', gmailHref: '' });
+      form.reset();
+    } catch {
+      setMailState({
+        status: 'error',
+        text: 'Automatic mail service is unavailable right now.',
+        mailtoHref,
+        gmailHref
+      });
+    }
   };
 
   const renderReelCard = (id, doctor, loadKey) => (
@@ -601,7 +704,7 @@ function App() {
           <div className={`svc-grid${activeService ? ` mode-${activeService}` : ''}`}>
             {services.map(({ id, icon: Icon, title, text, expandable }, i) => {
               const isActive = activeService === id;
-              const isRisingCard = Boolean(activeService && !isActive && (id === 'design' || id === 'branding' || (activeService === 'video' && id === 'reels')));
+              const isRisingCard = Boolean(activeService && !isActive && (id === 'design' || (activeService === 'reels' && id === 'branding')));
               return (
                 <article
                   ref={(el) => { serviceRefs.current[id] = el; }}
@@ -647,14 +750,14 @@ function App() {
                       </div>
                     </>
                   )}
-                  {mountedService === 'video' && (
+                  {mountedService === 'branding' && (
                     <>
                       <div className="reel-doctor">
                         <h3>Stories in <em>full frame</em></h3>
-                        <p>In-depth studio conversations and healthcare features, ready to watch.</p>
+                        <p>In-depth conversations and personal branding stories, ready to watch.</p>
                       </div>
                       <div className="video-grid">
-                        {videoProductions.map((v) => {
+                        {personalBrandingVideos.map((v) => {
                           const embedSrc = `https://www.youtube.com/embed/${v.youtubeId}${v.start ? `?start=${v.start}` : ''}`;
                           return (
                             <div className="video-box" key={v.id}>
@@ -719,7 +822,7 @@ function App() {
       <section className="section split flip" id="health-malayalam">
         <div className="seal glass rv">
           <div className="seal-ring" />
-          <img src="/images/health-malayalam-logo.png" alt="Health Malayalam logo" />
+          <img src={`${base}images/health-malayalam-logo.png`} alt="Health Malayalam logo" />
         </div>
         <div className="panel glass rv">
           <h2>Introducing <em>Health Malayalam.</em></h2>
@@ -747,15 +850,77 @@ function App() {
             <h2>Let’s make healthcare <em>impossible to ignore.</em></h2>
             <p>Your knowledge has the power to make a difference. Let’s turn it into stories that connect, educate and leave a lasting impression.</p>
           </div>
-          <form className="form" onSubmit={sendMail}>
-            <h3>Tell us about your idea</h3>
-            <label htmlFor="n">Your name</label>
-            <input id="n" name="name" placeholder="Enter your name" autoComplete="name" required />
-            <label htmlFor="e">Email address</label>
-            <input id="e" name="email" type="email" placeholder="you@example.com" autoComplete="email" required />
-            <label htmlFor="t">Your message</label>
-            <textarea id="t" name="message" rows="4" placeholder="Tell us what you have in mind" required />
-            <button type="submit" className="btn mint">Send message</button>
+          <form
+            className="form"
+            action={`https://formsubmit.co/${CONTACT_EMAIL}`}
+            method="POST"
+            aria-labelledby="contact-form-title"
+            onSubmit={sendMail}
+          >
+            <h3 id="contact-form-title">Tell us about your idea</h3>
+            <input type="hidden" name="_subject" value="New enquiry — Cosmic Productions" />
+            <input type="hidden" name="_template" value="table" />
+            <input type="text" name="_honey" className="visually-hidden" tabIndex={-1} aria-hidden="true" autoComplete="off" />
+
+            <label htmlFor="n">Your name <span aria-hidden="true">*</span></label>
+            <input
+              id="n"
+              name="name"
+              placeholder="Enter your name"
+              autoComplete="name"
+              enterKeyHint="next"
+              onInput={() => mailState.status !== 'idle' && setMailState((s) => (s.status === 'sending' ? s : { status: 'idle', text: '', mailtoHref: '', gmailHref: '' }))}
+              required
+            />
+            <label htmlFor="e">Email address <span aria-hidden="true">*</span></label>
+            <input
+              id="e"
+              name="email"
+              type="email"
+              placeholder="you@example.com"
+              autoComplete="email"
+              autoCorrect="off"
+              autoCapitalize="none"
+              spellCheck={false}
+              enterKeyHint="next"
+              onInput={() => mailState.status !== 'idle' && setMailState((s) => (s.status === 'sending' ? s : { status: 'idle', text: '', mailtoHref: '', gmailHref: '' }))}
+              required
+            />
+            <label htmlFor="t">Your message <span aria-hidden="true">*</span></label>
+            <textarea
+              id="t"
+              name="message"
+              rows="4"
+              placeholder="Tell us what you have in mind"
+              enterKeyHint="send"
+              onInput={() => mailState.status !== 'idle' && setMailState((s) => (s.status === 'sending' ? s : { status: 'idle', text: '', mailtoHref: '', gmailHref: '' }))}
+              required
+            />
+            <button type="submit" className="btn mint" disabled={mailState.status === 'sending'}>
+              {mailState.status === 'sending' ? 'Sending…' : 'Send message'}
+            </button>
+            <div
+              className={`form-status${mailState.status === 'sent' ? ' is-sent' : ''}${mailState.status === 'error' ? ' is-error' : ''}`}
+              role="status"
+              aria-live="polite"
+            >
+              {mailState.text && (
+                <span>
+                  {mailState.text}{' '}
+                  {mailState.status === 'error' && (
+                    <>
+                      {mailState.gmailHref && (
+                        <a href={mailState.gmailHref} target="_blank" rel="noreferrer">Open in Gmail</a>
+                      )}
+                      {mailState.gmailHref && mailState.mailtoHref && ' · '}
+                      {mailState.mailtoHref && (
+                        <a href={mailState.mailtoHref}>Email app</a>
+                      )}
+                    </>
+                  )}
+                </span>
+              )}
+            </div>
           </form>
         </div>
         <div className="foot-bottom">
