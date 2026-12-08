@@ -1,6 +1,5 @@
 {
   "hosting": {
-    "site": "cosmic-productions",
     "public": "dist",
     "ignore": [
       "firebase.json",
