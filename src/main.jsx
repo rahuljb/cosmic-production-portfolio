@@ -58,7 +58,11 @@ function App() {
   const prevRadiiRef = useRef(null);
   const svcAnimsRef = useRef([]);
   const svcTimerRef = useRef(null);
+  const svcScrollTimerRef = useRef(null);
+  const svcPanelRef = useRef(null);
   const docTimerRef = useRef(null);
+  const docScrollTimerRef = useRef(null);
+  const workPanelRef = useRef(null);
   const prefetchedRef = useRef(new Set());
   const allReels = doctors.flatMap((d) => (d.reels || []).map((id) => ({ id, doctor: d })));
 
@@ -92,20 +96,37 @@ function App() {
     }
   };
 
+  const scrollPanelIntoView = (panelRef, timerRef, delay = 120) => {
+    if (typeof window === 'undefined') return;
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      const el = panelRef.current;
+      if (!el) return;
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      el.scrollIntoView({
+        behavior: reducedMotion ? 'auto' : 'smooth',
+        block: 'start'
+      });
+    }, delay);
+  };
+
   const handleDoctorClick = (d) => {
     if (!Array.isArray(d.reels) || d.reels.length === 0) return;
     prefetchDoctorReels(d);
     if (docTimerRef.current) clearTimeout(docTimerRef.current);
+    if (docScrollTimerRef.current) clearTimeout(docScrollTimerRef.current);
     if (activeDoctor === d.name) {
       setPanelOpen(false);
       docTimerRef.current = setTimeout(() => setActiveDoctor(null), 550);
     } else if (activeDoctor) {
       setActiveDoctor(d.name);
       setPanelOpen(true);
+      scrollPanelIntoView(workPanelRef, docScrollTimerRef);
     } else {
       setActiveDoctor(d.name);
       setPanelOpen(false);
       requestAnimationFrame(() => requestAnimationFrame(() => setPanelOpen(true)));
+      scrollPanelIntoView(workPanelRef, docScrollTimerRef);
     }
   };
 
@@ -134,6 +155,7 @@ function App() {
     if (serviceId !== 'branding' && serviceId !== 'reels') return;
     prefetchServiceMedia(serviceId);
     if (svcTimerRef.current) clearTimeout(svcTimerRef.current);
+    if (svcScrollTimerRef.current) clearTimeout(svcScrollTimerRef.current);
 
     captureServiceRects();
 
@@ -147,12 +169,14 @@ function App() {
       setMountedService(serviceId);
       setServicePanelOpen(true);
       setLiquidPulse((p) => ({ seq: p.seq + 1, mode: serviceId }));
+      scrollPanelIntoView(svcPanelRef, svcScrollTimerRef);
     } else {
       setActiveService(serviceId);
       setMountedService(serviceId);
       setServicePanelOpen(false);
       setLiquidPulse((p) => ({ seq: p.seq + 1, mode: serviceId }));
       requestAnimationFrame(() => requestAnimationFrame(() => setServicePanelOpen(true)));
+      scrollPanelIntoView(svcPanelRef, svcScrollTimerRef);
     }
   };
 
@@ -174,12 +198,23 @@ function App() {
     const animations = [];
     let risingIndex = 0;
 
-    services.forEach((sv) => {
-      const el = serviceRefs.current[sv.id];
-      const first = prevRects[sv.id];
-      if (!el || !first) return;
+    // Batch layout reads before mutating styles to avoid forced synchronous layout thrash
+    const measurements = services
+      .map((sv) => {
+        const el = serviceRefs.current[sv.id];
+        const first = prevRects[sv.id];
+        if (!el || !first) return null;
+        return {
+          el,
+          first,
+          last: el.getBoundingClientRect(),
+          startRadius: prevRadii?.[sv.id] || '34px',
+          endRadius: getComputedStyle(el).borderRadius
+        };
+      })
+      .filter(Boolean);
 
-      const last = el.getBoundingClientRect();
+    measurements.forEach(({ el, first, last, startRadius, endRadius }) => {
       const firstCx = first.left + first.width / 2;
       const firstCy = first.top + first.height / 2;
       const lastCx = last.left + last.width / 2;
@@ -191,9 +226,6 @@ function App() {
       const sy = first.height / (last.height || 1);
       const initSx = Math.min(1.16, Math.max(0.82, 1 + (sx - 1) * 0.3));
       const initSy = Math.min(1.14, Math.max(0.86, 1 + (sy - 1) * 0.3));
-
-      const startRadius = prevRadii?.[sv.id] || '34px';
-      const endRadius = getComputedStyle(el).borderRadius;
 
       const isRising = dy > 8;
       const isDescending = dy < -8;
@@ -253,24 +285,35 @@ function App() {
     }), { threshold: 0.15 });
     document.querySelectorAll('.rv').forEach((el) => io.observe(el));
 
+    const conn = navigator.connection;
+    const lowBandwidth = Boolean(conn?.saveData || /^(slow-)?2g$/.test(conn?.effectiveType || ''));
+    const isCoarsePointer = window.matchMedia('(pointer: coarse)').matches;
     const scheduleIdle = window.requestIdleCallback || ((cb) => setTimeout(cb, 800));
     const cancelIdle = window.cancelIdleCallback || clearTimeout;
     let idleId = null;
-    const idleTimer = setTimeout(() => {
-      idleId = scheduleIdle(() => {
-        prefetchEmbeds(allReels.map(({ id }) => `https://www.instagram.com/reel/${id}/embed`));
-      });
-    }, 600);
+    const idleTimer = !lowBandwidth && !isCoarsePointer
+      ? setTimeout(() => {
+          idleId = scheduleIdle(() => {
+            prefetchEmbeds(allReels.map(({ id }) => `https://www.instagram.com/reel/${id}/embed`));
+          });
+        }, 600)
+      : null;
 
+    let scrollRaf = null;
     const onScroll = () => {
-      const h = document.documentElement;
-      const maxScroll = h.scrollHeight - h.clientHeight;
-      h.style.setProperty('--sp', maxScroll > 0 ? h.scrollTop / maxScroll : 0);
+      if (scrollRaf) return;
+      scrollRaf = requestAnimationFrame(() => {
+        scrollRaf = null;
+        const h = document.documentElement;
+        const maxScroll = h.scrollHeight - h.clientHeight;
+        h.style.setProperty('--sp', maxScroll > 0 ? h.scrollTop / maxScroll : 0);
+      });
     };
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       io.disconnect();
-      clearTimeout(idleTimer);
+      if (idleTimer) clearTimeout(idleTimer);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
       if (idleId !== null) {
         try { cancelIdle(idleId); } catch {}
       }
@@ -412,7 +455,7 @@ function App() {
         >
           Let’s talk
         </a>
-        <button className="menu-btn" aria-label="Menu" onClick={() => setOpen(!open)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
+        <button className="menu-btn" type="button" aria-label="Menu" aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X size={22} /> : <Menu size={22} />}</button>
       </nav>
 
       <section className="hero" id="home">
@@ -489,6 +532,7 @@ function App() {
                   onPointerMove={spot}
                   onPointerLeave={unspot}
                   onPointerEnter={hasReels ? () => prefetchDoctorReels(d) : undefined}
+                  onTouchStart={hasReels ? () => prefetchDoctorReels(d) : undefined}
                   onFocus={hasReels ? () => prefetchDoctorReels(d) : undefined}
                   onClick={() => handleDoctorClick(d)}
                   onKeyDown={hasReels ? (e) => onCardKeyDown(e, () => handleDoctorClick(d)) : undefined}
@@ -496,7 +540,7 @@ function App() {
                   tabIndex={hasReels ? 0 : undefined}
                   aria-expanded={hasReels ? isActive : undefined}
                 >
-                  <div className="arch-img"><img src={d.image} alt={d.name} /></div>
+                  <div className="arch-img"><img src={d.image} alt={d.name} decoding="async" /></div>
                   <div className="plate">
                     <small>{d.field}</small>
                     <h3>{d.name}</h3>
@@ -527,7 +571,7 @@ function App() {
           const activeDoc = doctors.find((d) => d.name === activeDoctor && Array.isArray(d.reels) && d.reels.length > 0);
           if (!activeDoc) return null;
           return (
-            <div className={`reel-panel${panelOpen ? ' open' : ''}`}>
+            <div ref={workPanelRef} className={`reel-panel${panelOpen ? ' open' : ''}`}>
               <div className="reel-panel-inner">
                 <div className="reel-drop glass">
                   <button className="reel-close" onClick={() => handleDoctorClick(activeDoc)} aria-label="Close">
@@ -589,6 +633,7 @@ function App() {
                   onPointerMove={spot}
                   onPointerLeave={unspot}
                   onPointerEnter={expandable ? () => prefetchServiceMedia(id) : undefined}
+                  onTouchStart={expandable ? () => prefetchServiceMedia(id) : undefined}
                   onFocus={expandable ? () => prefetchServiceMedia(id) : undefined}
                   onClick={() => expandable && toggleServicePanel(id)}
                   onKeyDown={expandable ? (e) => onCardKeyDown(e, () => toggleServicePanel(id)) : undefined}
@@ -608,7 +653,7 @@ function App() {
           </div>
 
           {mountedService && (
-            <div className={`reel-panel svc-panel${servicePanelOpen ? ' open' : ''}`}>
+            <div ref={svcPanelRef} className={`reel-panel svc-panel${servicePanelOpen ? ' open' : ''}`}>
               <div className="reel-panel-inner">
                 <div className="reel-drop glass">
                   <button className="reel-close" onClick={() => toggleServicePanel(mountedService)} aria-label="Close">
@@ -697,7 +742,7 @@ function App() {
       <section className="section split flip" id="health-malayalam">
         <div className="seal glass rv">
           <div className="seal-ring" />
-          <img src={`${base}images/health-malayalam-logo.png`} alt="Health Malayalam logo" />
+          <img src={`${base}images/health-malayalam-logo.png`} alt="Health Malayalam logo" loading="lazy" decoding="async" />
         </div>
         <div className="panel glass rv">
           <h2>Introducing <em>Health Malayalam.</em></h2>
