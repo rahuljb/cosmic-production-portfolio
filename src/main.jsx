@@ -386,7 +386,18 @@ function App() {
     const subject = String(f.get('subject') || '').trim();
     const message = String(f.get('message') || '').trim();
     const subjectEnc = encodeURIComponent(subject);
-    const bodyEnc = encodeURIComponent(`Name: ${name}\nEmail: ${email}\n\nMessage:\n${message}`);
+    const bodyEnc = encodeURIComponent(`Name: ${name}\r\nEmail: ${email}\r\n\r\n${message}`);
+    const ua = navigator.userAgent || '';
+    const isMobileOrTablet =
+      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua) ||
+      (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ||
+      window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+    if (isMobileOrTablet) {
+      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subjectEnc}&body=${bodyEnc}`;
+      return;
+    }
+
     const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${subjectEnc}&body=${bodyEnc}`;
     window.open(gmailHref, '_blank', 'noopener,noreferrer');
   };

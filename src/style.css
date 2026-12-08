@@ -404,6 +404,10 @@ h1 em{background:linear-gradient(100deg,#2a7a76 25%,#79dcc8 48%,#2a7a76 72%);bac
   #services .svc-panel.open{margin-top:16px}
 
   .split,.split.flip{grid-template-columns:1fr;gap:24px}
+  #about .about-side{display:contents}
+  #about .seal.seal-sm{order:1;margin:8px auto 10px}
+  #about .panel{order:2}
+  #about .quote{order:3}
   .panel{padding:26px 20px;border-radius:28px}
   .panel h2{font-size:clamp(25px,6.5vw,34px);margin-bottom:16px}
   .panel p{font-size:15.5px;line-height:1.65}
@@ -411,7 +415,6 @@ h1 em{background:linear-gradient(100deg,#2a7a76 25%,#79dcc8 48%,#2a7a76 72%);bac
   .tags span{font-size:13px;padding:7px 14px}
   .quote{padding-left:18px;font-size:24px}
   .seal,.seal.seal-sm{width:200px}
-  .seal.seal-sm{margin:12px auto 26px}
 
   .social{padding-top:20px}
   .social h2{margin-bottom:26px}
