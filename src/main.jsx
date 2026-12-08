@@ -6,9 +6,9 @@ import './style.css';
 const base = import.meta.env.BASE_URL;
 
 const doctors = [
-  { name: 'Dr. Manoj Johnson', field: 'Functional medicine', note: 'Medical Director & Lifestyle Physician at Johnmarians Wellness Group', image: `${base}images/doctor-manoj.jpeg`, reels: ['DelfcsfCltN', 'Dbph6MeF66F'] },
-  { name: 'Wiljo Wilson', field: 'Psychology', note: 'Psychologist sharing knowledge and awareness', image: `${base}images/doctor-wiljo.jpeg`, reels: ['DbsCHrGEX2S', 'De0z_5OijvL'] },
-  { name: 'Dr. Shine Mary Sam', field: 'Dental care', note: 'Prosthodontist & Smile Design Expert', image: `${base}images/doctor-shine.jpeg`, reels: ['Dgm3upmJB6V', 'DZt2If1DWoc'] }
+  { name: 'Dr. Manoj Johnson', note: 'Medical Director & Lifestyle Physician at Johnmarians Wellness Group', image: `${base}images/doctor-manoj.jpeg`, reels: ['DelfcsfCltN', 'Dbph6MeF66F'] },
+  { name: 'Wiljo Wilson', note: 'Psychologist sharing knowledge and awareness', image: `${base}images/doctor-wiljo.jpeg`, reels: ['DbsCHrGEX2S', 'De0z_5OijvL'] },
+  { name: 'Dr. Shine Mary Sam', note: 'Prosthodontist & Smile Design Expert', image: `${base}images/doctor-shine.jpeg`, reels: ['Dgm3upmJB6V', 'DZt2If1DWoc'] }
 ];
 
 const services = [
@@ -398,7 +398,6 @@ function App() {
           <img src={doctor.image} alt={doctor.name} />
           <span>
             <b>{doctor.name}</b>
-            <small>{doctor.field}</small>
           </span>
         </div>
         <a
@@ -441,7 +440,11 @@ function App() {
       <div className="progress" />
 
       <nav className="nav glass">
-        <a className="brand" href="#home"><span className="brand-orb" />Cosmic Productions</a>
+        <a className="brand" href="#home">
+          <span className="brand-logo">
+            <img src={`${base}images/COSMIC.png`} alt="Cosmic Productions" decoding="sync" />
+          </span>
+        </a>
         <div className={`nav-links ${open ? 'open' : ''}`}>
           {links.map(([l, h]) => <a key={l} href={h} onClick={() => setOpen(false)}>{l}</a>)}
           <a className="nav-mobile-cta" href="#contact" onClick={() => setOpen(false)}>Let’s talk</a>
@@ -542,7 +545,6 @@ function App() {
                 >
                   <div className="arch-img"><img src={d.image} alt={d.name} decoding="async" /></div>
                   <div className="plate">
-                    <small>{d.field}</small>
                     <h3>{d.name}</h3>
                     <p>{d.note}</p>
                     <div className="arch-foot">
@@ -579,7 +581,6 @@ function App() {
                   </button>
                   <div className="reel-doctor">
                     <img src={activeDoc.image} alt={activeDoc.name} />
-                    <small>{activeDoc.field}</small>
                     <h3>{activeDoc.name}</h3>
                     <p>{activeDoc.note}</p>
                   </div>
@@ -733,10 +734,18 @@ function App() {
           <p>Cosmic Productions is a creative agency focused on healthcare professionals, clinics and wellness brands. We turn complex medical knowledge into clear, relatable and engaging content that connects professionals with the people who need them.</p>
           <div className="tags"><span>Healthcare content</span><span>Video production</span><span>Personal branding</span></div>
         </div>
-        <blockquote className="quote rv">
-          Your expertise deserves to be seen.
-          <footer>We make sure it gets the attention it deserves.</footer>
-        </blockquote>
+        <div className="about-side">
+          <div className="seal seal-sm glass rv">
+            <div className="seal-ring" />
+            <span className="seal-cosmic-frame">
+              <img src={`${base}images/COSMIC.png`} alt="Cosmic Productions logo" loading="lazy" decoding="async" />
+            </span>
+          </div>
+          <blockquote className="quote rv">
+            Your expertise deserves to be seen.
+            <footer>We make sure it gets the attention it deserves.</footer>
+          </blockquote>
+        </div>
       </section>
 
       <section className="section split flip" id="health-malayalam">
