@@ -328,8 +328,9 @@ function App() {
   const CONTACT_SUBJECT = 'Project Enquiry';
   const toEnc = encodeURIComponent(CONTACT_EMAIL);
   const subjectEnc = encodeURIComponent(CONTACT_SUBJECT);
-  const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${toEnc}&su=${subjectEnc}`;
   const MAILTO_URL = `mailto:${CONTACT_EMAIL}?subject=${subjectEnc}`;
+  const GMAIL_TARGET_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${toEnc}&su=${subjectEnc}`;
+  const GMAIL_COMPOSE_URL = `https://accounts.google.com/AccountChooser?continue=${encodeURIComponent(GMAIL_TARGET_URL)}`;
 
   const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '';
   const isAndroid = /Android/i.test(ua);
@@ -352,13 +353,9 @@ function App() {
   const handleGmailClick = () => {
     setContactHint(
       isMobileOrTablet
-        ? 'Opening Gmail Compose. If Gmail isn’t installed or your browser opens your inbox instead, tap “Continue with Email App” below.'
-        : 'Gmail Compose opened in a new tab. If you’re not signed into Gmail, choose “Continue with Email App” or copy our address below.'
+        ? 'Opening Gmail Compose. You can also copy our email address below.'
+        : 'Choose your Gmail account in the new tab to open your pre-filled draft, or copy our address below.'
     );
-  };
-
-  const handleEmailAppClick = () => {
-    setContactHint('Opening your default email app. If none is configured on this device, use Gmail or copy our address below.');
   };
 
   const handleCopyEmail = async () => {
@@ -761,7 +758,7 @@ function App() {
           </div>
           <div className="form contact-card" aria-labelledby="contact-card-title">
             <h3 id="contact-card-title">Have a project in mind?</h3>
-            <p className="contact-desc">We’d love to hear from you. Choose your preferred email platform and send us an enquiry.</p>
+            <p className="contact-desc">We’d love to hear from you. Continue with Gmail or copy our address below to send us an enquiry.</p>
 
             <div className="contact-actions">
               <a
@@ -777,19 +774,6 @@ function App() {
                   <span>Continue with Gmail</span>
                 </span>
                 <ArrowUpRight size={17} strokeWidth={1.75} aria-hidden="true" />
-              </a>
-
-              <a
-                id="email-app-cta"
-                className="btn contact-btn contact-btn-alt"
-                href={MAILTO_URL}
-                onClick={handleEmailAppClick}
-              >
-                <span className="contact-btn-left">
-                  <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
-                  <span>Continue with Email App</span>
-                </span>
-                <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
               </a>
             </div>
 
