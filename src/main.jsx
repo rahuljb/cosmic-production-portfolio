@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
-import { Instagram, Youtube, Facebook, Menu, X, Video, Play, Palette, TrendingUp, Clapperboard, Megaphone, Sparkles, ArrowRight, ArrowUpRight, AlertCircle } from 'lucide-react';
+import { Instagram, Youtube, Facebook, Menu, X, Video, Play, Palette, TrendingUp, Clapperboard, Megaphone, Sparkles, ArrowRight, ArrowUpRight, Mail, Check, Copy } from 'lucide-react';
 import './style.css';
 
 const base = import.meta.env.BASE_URL;
@@ -52,7 +52,8 @@ function App() {
   const [mountedService, setMountedService] = useState(null);
   const [servicePanelOpen, setServicePanelOpen] = useState(false);
   const [liquidPulse, setLiquidPulse] = useState({ seq: 0, mode: null });
-  const [fieldErrors, setFieldErrors] = useState({});
+  const [contactHint, setContactHint] = useState('');
+  const [copiedEmail, setCopiedEmail] = useState(false);
   const serviceRefs = useRef({});
   const prevRectsRef = useRef(null);
   const prevRadiiRef = useRef(null);
@@ -324,82 +325,50 @@ function App() {
   }, []);
 
   const CONTACT_EMAIL = 'cosmicproductions.info@gmail.com';
+  const CONTACT_SUBJECT = 'Project Enquiry';
+  const toEnc = encodeURIComponent(CONTACT_EMAIL);
+  const subjectEnc = encodeURIComponent(CONTACT_SUBJECT);
+  const GMAIL_COMPOSE_URL = `https://mail.google.com/mail/?view=cm&fs=1&to=${toEnc}&su=${subjectEnc}`;
+  const MAILTO_URL = `mailto:${CONTACT_EMAIL}?subject=${subjectEnc}`;
 
-  const validateField = (fieldName, rawValue) => {
-    const val = String(rawValue || '').trim();
-    if (fieldName === 'name') return val ? '' : 'Please enter your name.';
-    if (fieldName === 'email') {
-      if (!val) return 'Please enter your email address.';
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(val)
-        ? ''
-        : 'Please enter a valid email address (e.g. you@example.com).';
-    }
-    if (fieldName === 'subject') return val ? '' : 'Please enter a subject.';
-    if (fieldName === 'message') return val ? '' : 'Please tell us a bit about your idea.';
-    return '';
+  const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '';
+  const isAndroid = /Android/i.test(ua);
+  const isIOS =
+    /iPhone|iPad|iPod/i.test(ua) ||
+    (/Macintosh/i.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1);
+  const isMobileOrTablet =
+    isAndroid ||
+    isIOS ||
+    /webOS|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua) ||
+    (typeof window !== 'undefined' && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+
+  const GMAIL_BUTTON_URL = isAndroid
+    ? `intent:${CONTACT_EMAIL}?subject=${subjectEnc}#Intent;scheme=mailto;package=com.google.android.gm;S.browser_fallback_url=${encodeURIComponent(GMAIL_COMPOSE_URL)};end`
+    : isIOS
+      ? MAILTO_URL
+      : GMAIL_COMPOSE_URL;
+  const openGmailInNewTab = !isMobileOrTablet;
+
+  const handleGmailClick = () => {
+    setContactHint(
+      isMobileOrTablet
+        ? 'Opening Gmail Compose. If Gmail isn’t installed or your browser opens your inbox instead, tap “Continue with Email App” below.'
+        : 'Gmail Compose opened in a new tab. If you’re not signed into Gmail, choose “Continue with Email App” or copy our address below.'
+    );
   };
 
-  const handleFieldInput = (e) => {
-    const { name } = e.currentTarget;
-    if (fieldErrors[name]) {
-      setFieldErrors((prev) => ({ ...prev, [name]: '' }));
-    }
+  const handleEmailAppClick = () => {
+    setContactHint('Opening your default email app. If none is configured on this device, use Gmail or copy our address below.');
   };
 
-  const handleFieldBlur = (e) => {
-    const { name, value } = e.currentTarget;
-    if (!String(value || '').trim() && !fieldErrors[name]) return;
-    const msg = validateField(name, value);
-    setFieldErrors((prev) => ({ ...prev, [name]: msg }));
-  };
-
-  const sendViaGmail = (e) => {
-    e.preventDefault();
-    const form = e.currentTarget;
-    const f = new FormData(form);
-    const fields = [
-      ['name', 'n'],
-      ['email', 'e'],
-      ['subject', 's'],
-      ['message', 't']
-    ];
-    const nextErrors = {};
-    let firstInvalidId = null;
-
-    fields.forEach(([fieldName, inputId]) => {
-      const msg = validateField(fieldName, f.get(fieldName));
-      if (msg) {
-        nextErrors[fieldName] = msg;
-        if (!firstInvalidId) firstInvalidId = inputId;
-      }
-    });
-
-    if (firstInvalidId) {
-      setFieldErrors(nextErrors);
-      document.getElementById(firstInvalidId)?.focus();
-      return;
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopiedEmail(true);
+      setTimeout(() => setCopiedEmail(false), 2500);
+    } catch {
+      setCopiedEmail(false);
     }
-
-    setFieldErrors({});
-    const name = String(f.get('name') || '').trim();
-    const email = String(f.get('email') || '').trim();
-    const subject = String(f.get('subject') || '').trim();
-    const message = String(f.get('message') || '').trim();
-    const subjectEnc = encodeURIComponent(subject);
-    const bodyEnc = encodeURIComponent(`${message}\r\n\r\n\r\nName: ${name}\r\nEmail: ${email}`);
-    const ua = navigator.userAgent || '';
-    const isMobileOrTablet =
-      /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua) ||
-      (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1) ||
-      window.matchMedia('(hover: none) and (pointer: coarse)').matches;
-
-    if (isMobileOrTablet) {
-      window.location.href = `mailto:${CONTACT_EMAIL}?subject=${subjectEnc}&body=${bodyEnc}`;
-      return;
-    }
-
-    const gmailHref = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(CONTACT_EMAIL)}&su=${subjectEnc}&body=${bodyEnc}`;
-    window.open(gmailHref, '_blank', 'noopener,noreferrer');
   };
 
   const renderReelCard = (id, doctor, loadKey) => (
@@ -464,7 +433,7 @@ function App() {
           className="nav-cta"
           href="#contact"
           onClick={() => {
-            setTimeout(() => document.getElementById('n')?.focus({ preventScroll: true }), 500);
+            setTimeout(() => document.getElementById('gmail-cta')?.focus({ preventScroll: true }), 500);
           }}
         >
           Let’s talk
@@ -790,102 +759,52 @@ function App() {
             <h2>Let’s make healthcare <em>impossible to ignore.</em></h2>
             <p>Your knowledge has the power to make a difference. Let’s turn it into stories that connect, educate and leave a lasting impression.</p>
           </div>
-          <form
-            className="form"
-            aria-labelledby="contact-form-title"
-            noValidate
-            onSubmit={sendViaGmail}
-          >
-            <h3 id="contact-form-title">Tell us about your idea</h3>
+          <div className="form contact-card" aria-labelledby="contact-card-title">
+            <h3 id="contact-card-title">Have a project in mind?</h3>
+            <p className="contact-desc">We’d love to hear from you. Choose your preferred email platform and send us an enquiry.</p>
 
-            <label htmlFor="n">Your name <span aria-hidden="true">*</span></label>
-            <input
-              id="n"
-              name="name"
-              placeholder="Enter your name"
-              autoComplete="name"
-              enterKeyHint="next"
-              aria-invalid={fieldErrors.name ? 'true' : undefined}
-              aria-describedby={fieldErrors.name ? 'n-error' : undefined}
-              onInput={handleFieldInput}
-              onBlur={handleFieldBlur}
-              required
-            />
-            {fieldErrors.name && (
-              <p id="n-error" className="field-error" role="alert">
-                <AlertCircle size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>{fieldErrors.name}</span>
-              </p>
+            <div className="contact-actions">
+              <a
+                id="gmail-cta"
+                className="btn mint contact-btn"
+                href={GMAIL_BUTTON_URL}
+                target={openGmailInNewTab ? '_blank' : undefined}
+                rel={openGmailInNewTab ? 'noopener noreferrer' : undefined}
+                onClick={handleGmailClick}
+              >
+                <span className="contact-btn-left">
+                  <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Continue with Gmail</span>
+                </span>
+                <ArrowUpRight size={17} strokeWidth={1.75} aria-hidden="true" />
+              </a>
+
+              <a
+                id="email-app-cta"
+                className="btn contact-btn contact-btn-alt"
+                href={MAILTO_URL}
+                onClick={handleEmailAppClick}
+              >
+                <span className="contact-btn-left">
+                  <Mail size={18} strokeWidth={1.75} aria-hidden="true" />
+                  <span>Continue with Email App</span>
+                </span>
+                <ArrowRight size={17} strokeWidth={1.75} aria-hidden="true" />
+              </a>
+            </div>
+
+            {contactHint && (
+              <p className="contact-hint" role="status" aria-live="polite">{contactHint}</p>
             )}
 
-            <label htmlFor="e">Email address <span aria-hidden="true">*</span></label>
-            <input
-              id="e"
-              name="email"
-              type="email"
-              placeholder="you@example.com"
-              autoComplete="email"
-              autoCorrect="off"
-              autoCapitalize="none"
-              spellCheck={false}
-              enterKeyHint="next"
-              aria-invalid={fieldErrors.email ? 'true' : undefined}
-              aria-describedby={fieldErrors.email ? 'e-error' : undefined}
-              onInput={handleFieldInput}
-              onBlur={handleFieldBlur}
-              required
-            />
-            {fieldErrors.email && (
-              <p id="e-error" className="field-error" role="alert">
-                <AlertCircle size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>{fieldErrors.email}</span>
-              </p>
-            )}
-
-            <label htmlFor="s">Subject <span aria-hidden="true">*</span></label>
-            <input
-              id="s"
-              name="subject"
-              type="text"
-              placeholder="What is this about?"
-              autoComplete="off"
-              maxLength={120}
-              enterKeyHint="next"
-              aria-invalid={fieldErrors.subject ? 'true' : undefined}
-              aria-describedby={fieldErrors.subject ? 's-error' : undefined}
-              onInput={handleFieldInput}
-              onBlur={handleFieldBlur}
-              required
-            />
-            {fieldErrors.subject && (
-              <p id="s-error" className="field-error" role="alert">
-                <AlertCircle size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>{fieldErrors.subject}</span>
-              </p>
-            )}
-
-            <label htmlFor="t">Your message <span aria-hidden="true">*</span></label>
-            <textarea
-              id="t"
-              name="message"
-              rows="4"
-              placeholder="Tell us what you have in mind"
-              enterKeyHint="send"
-              aria-invalid={fieldErrors.message ? 'true' : undefined}
-              aria-describedby={fieldErrors.message ? 't-error' : undefined}
-              onInput={handleFieldInput}
-              onBlur={handleFieldBlur}
-              required
-            />
-            {fieldErrors.message && (
-              <p id="t-error" className="field-error" role="alert">
-                <AlertCircle size={14} strokeWidth={1.75} aria-hidden="true" />
-                <span>{fieldErrors.message}</span>
-              </p>
-            )}
-
-            <button type="submit" className="btn mint">Send via Gmail</button>
-          </form>
+            <div className="contact-direct">
+              <span>{CONTACT_EMAIL}</span>
+              <button type="button" className="contact-copy" onClick={handleCopyEmail} aria-label="Copy email address">
+                {copiedEmail ? <Check size={14} strokeWidth={2} aria-hidden="true" /> : <Copy size={14} strokeWidth={1.75} aria-hidden="true" />}
+                <span>{copiedEmail ? 'Copied' : 'Copy'}</span>
+              </button>
+            </div>
+          </div>
         </div>
         <div className="foot-bottom">
           <b>Cosmic Productions</b>
