@@ -386,7 +386,7 @@ function App() {
     const subject = String(f.get('subject') || '').trim();
     const message = String(f.get('message') || '').trim();
     const subjectEnc = encodeURIComponent(subject);
-    const bodyEnc = encodeURIComponent(`Name: ${name}\r\nEmail: ${email}\r\n\r\n${message}`);
+    const bodyEnc = encodeURIComponent(`${message}\r\n\r\n\r\nName: ${name}\r\nEmail: ${email}`);
     const ua = navigator.userAgent || '';
     const isMobileOrTablet =
       /Android|webOS|iPhone|iPad|iPod|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua) ||
