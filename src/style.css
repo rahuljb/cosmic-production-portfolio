@@ -20,13 +20,13 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;color:var(--teal)}
 .brand{display:flex;align-items:center;flex-shrink:0}
 .brand-logo{position:relative;display:block;width:148px;height:42px;overflow:hidden}
 .brand-logo img{position:absolute;left:50%;top:50%;width:164%;max-width:none;height:auto;transform:translate(-50%,-48.53%);pointer-events:none}
-.nav-links{display:flex;gap:34px;font-size:15px;color:var(--muted)}
+.nav-links{display:flex;gap:clamp(16px,2.4vw,34px);font-size:15px;color:var(--muted)}
 .nav-links a:hover{color:var(--ink)}
 .nav-cta{padding:11px 24px;border-radius:999px;background:var(--deep);color:#fff;font-size:14px;font-weight:500}
 .nav-mobile-cta{display:none}
 .menu-btn{display:none;background:none;border:0;color:var(--ink);cursor:pointer}
 
-.hero{min-height:100vh;width:min(1180px,calc(100% - 48px));margin:0 auto;padding:130px 0 70px;display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:20px}
+.hero{min-height:min(100svh,820px);width:min(1180px,calc(100% - 48px));margin:0 auto;padding:120px 0 64px;display:grid;grid-template-columns:1fr 1.05fr;align-items:center;gap:20px}
 .kicker{font-size:15px;color:var(--teal);font-weight:500;margin-bottom:22px;padding-left:44px;position:relative}
 .kicker::before{content:'';position:absolute;left:0;top:50%;width:32px;height:1px;background:var(--teal)}
 h1,h2,h3{font-family:var(--serif);font-weight:400;letter-spacing:-.02em}
@@ -327,6 +327,21 @@ h1 em{background:linear-gradient(100deg,#2a7a76 25%,#79dcc8 48%,#2a7a76 72%);bac
 }
 
 @keyframes bobMobile{50%{transform:translateY(-8px)}}
+
+/* ---- tablet landscape & mobile "Desktop site" (901px–1160px) ---- */
+@media(min-width:901px) and (max-width:1160px){
+  .hero{grid-template-columns:1fr 1fr;padding:112px 0 54px}
+  .stage{width:100%;height:clamp(460px,49vw,580px)}
+  .ring-a{width:min(74%,400px);height:auto;aspect-ratio:1}
+  .ring-b{width:min(98%,540px);height:auto;aspect-ratio:1}
+  .hcard{padding:18px 20px}
+  .hcard-main{left:3%;width:min(54%,230px)}
+  .hcard-sq{left:0;width:min(45%,180px)}
+  .hcard-pill{padding:12px 18px 12px 12px;gap:10px;font-size:13.5px}
+  .hcard-a{right:1%}
+  .hcard-b{right:3%}
+  .hcard-tag{left:14%}
+}
 
 /* ---- dedicated responsive mobile & tablet version ---- */
 @media(max-width:900px){

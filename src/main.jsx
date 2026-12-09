@@ -333,19 +333,25 @@ function App() {
   const GMAIL_COMPOSE_URL = `https://accounts.google.com/AccountChooser?continue=${encodeURIComponent(GMAIL_TARGET_URL)}`;
 
   const ua = typeof navigator !== 'undefined' ? (navigator.userAgent || '') : '';
-  const isAndroid = /Android/i.test(ua);
+  const hasMultiTouch = typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1;
+  const isCoarseTouch =
+    typeof window !== 'undefined' &&
+    window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+  const isAndroid =
+    /Android/i.test(ua) ||
+    (/Linux/i.test(ua) && !/CrOS/i.test(ua) && (isCoarseTouch || hasMultiTouch));
   const isIOS =
     /iPhone|iPad|iPod/i.test(ua) ||
-    (/Macintosh/i.test(ua) && typeof navigator !== 'undefined' && navigator.maxTouchPoints > 1);
+    (/Macintosh/i.test(ua) && hasMultiTouch);
   const isMobileOrTablet =
     isAndroid ||
     isIOS ||
-    /webOS|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua) ||
-    (typeof window !== 'undefined' && window.matchMedia('(hover: none) and (pointer: coarse)').matches);
+    isCoarseTouch ||
+    /webOS|BlackBerry|IEMobile|Opera Mini|Mobile|Tablet/i.test(ua);
 
   const GMAIL_BUTTON_URL = isAndroid
-    ? `intent:${CONTACT_EMAIL}?subject=${subjectEnc}#Intent;scheme=mailto;package=com.google.android.gm;S.browser_fallback_url=${encodeURIComponent(GMAIL_COMPOSE_URL)};end`
-    : isIOS
+    ? `intent:${CONTACT_EMAIL}?subject=${subjectEnc}#Intent;scheme=mailto;package=com.google.android.gm;S.browser_fallback_url=${encodeURIComponent(GMAIL_TARGET_URL)};end`
+    : isMobileOrTablet
       ? MAILTO_URL
       : GMAIL_COMPOSE_URL;
   const openGmailInNewTab = !isMobileOrTablet;
